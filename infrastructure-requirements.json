@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "artefact": "iam-integration",
+  "requirements": [
+    {
+      "id": "durable-execution",
+      "kind": "durable-execution",
+      "port": "conditional execution binding",
+      "contract": "CONTRACT.md",
+      "compatibility": "Provider-neutral recoverable execution for selected cross-owner coordination; compatible provider and registered workers, with source-confirmed reconciliation.",
+      "optional": true,
+      "failureBehavior": "Refuse new affected durable work before effects when the provider is unsafe or unavailable; preserve and reconcile existing work.",
+      "absenceBehavior": "Direct member calls, shared caller and decision interfaces, and independently authorised containment remain available."
+    },
+    {
+      "id": "technical-checkpoint-storage",
+      "kind": "persistent-storage",
+      "port": "conditional persistence binding",
+      "contract": "CONTRACT.md",
+      "compatibility": "Scoped durable technical records where selected execution provider guarantees alone do not satisfy suite checkpoint, atomic claim, revision and recovery requirements.",
+      "optional": true,
+      "failureBehavior": "Hold affected work and preserve uncertain claims; never replay without source reconciliation.",
+      "absenceBehavior": "A selected durable mode requires an alternative compatible combined execution and checkpoint boundary; otherwise refuse affected work."
+    }
+  ]
+}

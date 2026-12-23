@@ -1,3 +1,5 @@
+> **Current status:** This repository contains legacy implementation and documentation. The current approved conceptual design requires further contract and provider reconciliation before independent target implementation or operational readiness can be asserted. See [RECONCILIATION.md](RECONCILIATION.md) and [RESOURCES.md](RESOURCES.md). Historical status and examples below refer to the legacy suite and have not been verified against the current design.
+
 # iam-integration
 
 Architecture, cross-capability processes and reference adapters for the `nuxt4-layers` Identity and Access Management (IAM) suite.
