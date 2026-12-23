@@ -320,6 +320,40 @@ Own namespace iam-integration with en-GB base catalogue and supported locale var
 
 
 
+## Scope-capable caller and access-decision target (compatibility 1)
+
+This additive suite provider facet supplies the approved caller-resolution and access-decision-port to Policy and other protected capabilities, including genuine installation and personal-group contexts. It does not replace the legacy or Booking-specific signatures. The implementation is to be built; no operational compatibility is implied.
+
+~~~ts
+// The named structures are Authorisation's published public contract types,
+// not imported member implementation or redefined security semantics.
+import type { CallerAssertion, DecisionInput, Decision, ResourceDescriptor,
+  Scope, PermissionDefinition } from '@nuxt-layers/authorisation'
+export interface ScopedIAM<E> {
+  resolveScopedCaller(event:E):Promise<CallerAssertion|null>
+  decideScoped(event:E,input:DecisionInput):Promise<Decision>
+}
+export type ScopedIAMResource = ResourceDescriptor
+export type ScopedIAMScope = Scope
+export type ScopedIAMPermission = PermissionDefinition
+~~~
+
+The suite composition supplies this scoped facet through its existing caller/access contribution. The request/workload event authenticates the invoking owner, and CallerAssertion identifies the acting subject; checking one never substitutes for checking the other. Resolve through the existing Authentication/Identity public contracts, validate standing and current context, then invoke the bound AuthorisationService.authorise with the exact DecisionInput. Null only for confirmed absence; unavailable rejects the read rather than becoming unauthenticated. Re-resolve and validate the assertion, server-owned purpose/correlation, independently qualified observation and true resource owner/revision before authorisation. No client-selected scope or projected caller assertion is authority. No public or guest authorisation is enabled by this facet for Policy; reject public, guest, break-glass unless expressly supported by the consuming contract, and non-allowed standing. Do not turn step-up or unavailable into allowed. The full decision retains evaluatedAt, validUntil, obligations, policy and source revisions; known refusal stays denied and unknown stays unavailable. Only a current allow bound to the exact invocation can be projected positively.
+
+Installation scope uses Authorisation Scope {installationId,domain:2,kind:'installation'} for genuinely installation-owned resources, with separately issued Domain 2 authority. Tenant scope uses {installationId,domain:3,kind:'tenant',tenantId,groupId} using the actual tenant and owning group. Personal records belong to the permanent personal group, resolved through Identity; use its actual authorised partition and group, not the caller's currently selected tenant, creator identity or a made-up group. If unavailable or not representable under Authorisation's published scope, refuse rather than silently elevate to installation. Account, organisation, person, activity and resource identifiers are domain selectors, not IAM scope kinds. Resolve true resource ownership independently; verify sharing via explicit qualified grants and both authority contexts. Preserve the exact target group even for explicitly authorised cross-tenant access. No direct member calls by Policy, no new permission engine, no inferred tenant or parallel security registry. Register Policy permissions exactly as its contract declares, with declared risk/effect and public/guest eligibility false. Any required Authorisation obligations remain binding; if the source cannot satisfy them, refuse the operation.
+
+Independent substitute acceptance: installation authority cannot read tenant policy data; personal-group sovereignty, cross-group denial, qualified explicit sharing, revoked membership, terminated service credential, stale/step-up/unknown decision, wrong resource and expiry. Validate the positive scope and full decision in the real composed suite before operational activation. No backward-incompatible changes to earlier interfaces.
+
+## Files v2 — target trusted authority binding
+
+This section is a bounded target integration facet, not acceptance of the legacy IAM suite wiring or replacement of member contracts. The source or common gateway performs public IAM member calls independently of Storage, with verified actor/session or workload standing and exact Authorisation DecisionInput (permission, resource descriptor, scope, purpose, correlation). It retains the canonical inputs, qualified Decision, member/source revisions, authenticatedAt, phishing-resistant assurance, evaluatedAt and validUntil, obligations and verified procedure/evidence references in scoped immutable provenance. Storage's AuthorityFact is a projection of this exact decision, not a transferable permission or new IAM decision API.
+
+```ts
+type StorageAuthorityVerifierV2 = Pick<import('@nuxt-layers/storage/contracts').AuthorityBinding,'verify'>
+```
+
+The IAM integration facet supplies this verifier in trusted server composition. Verify supplied opaque decision/assertion references resolve to protected provenance and match actor, resource owner/type/id, action/permission, installation/tenant/group, purpose, evaluation/expiry, all source revisions and obligations. Check current Identity standing, Authentication session/workload validity and Authorisation revocation/decision qualification using public member contracts before disclosure, effect or resumed work; allow only when exact outcome allow, allowed true, current and all obligations proven. Refused/step-up is denied, unavailable/stale/missing/unknown is unavailable. Guest/public are only explicitly permitted source actions; no public mutation or group inference. Privileged Storage procedures require recent phishing-resistant assurance (≤5 minutes) and independently qualified receipt. Verify service identity distinct from human and limited to owner task/scope. No source self-asserted booleans, no body credentials, no replay of prior actor for background work. This validation is not a discretionary Storage callback or new approval decision: source/gateway obtains current decisions and supplies facts; stale/superseded intent is fenced and must be requalified by source. IAM does not validate commercial allowances, content verdicts, disposal facts or bytes; other owner projections remain independent. Existing legacy APIs unchanged; target must pass independent conformance before activation.
+
 ## Privacy scoped caller and access decision binding (target, additive)
 
 Compatibility identifier **1** for this first Privacy-facing target binding (IAMIntegration caller-resolution and access-decision-port); this identifies the structural interface, not a release or a change to existing legacy consumers.
