@@ -135,3 +135,35 @@ A screen the host draws itself must still:
 - Service identities never request or approve access changes, and never get a `critical` permission.
 - Creating an invitation is the host's endpoint: the address never reaches Identity.
 - MFA is required by default; `requireAuthenticatedPrincipal` refuses `aal1` sessions unless asked for `aal1`.
+
+## Proposed target contract extension — Booking reconciliation
+
+| Status | Value |
+|---|---|
+| Target compatibility | Next compatible target, subject to owner acceptance; current documented interfaces unchanged |
+| Implementation and verification | Extension not established as implemented, released or accepted |
+
+The approved [IAM Integration design](https://github.com/nuxt-layers/architecture/blob/de36c73ea30f89d5e925d991cdfc10e8079408be/docs/compositions/iam-integration/compositions-record.md) requires a single composition returning shared ADR-0012 ports. The following names are proposed target types, not legacy exports. Existing host adapter paths above remain historical compatibility information; they do not satisfy the target shared boundary.
+
+```ts
+type Id = string
+type Instant = string
+type Scope = { installationId: Id; tenantId: Id; ownerGroupId: Id }
+type Ref = { source: string; type: string; id: Id; scope: Scope; revision?: string }
+type Assurance = { level: string; phishingResistant: boolean; authenticatedAt?: Instant; phishingResistantAt?: Instant; expiresAt?: Instant }
+type Caller = {
+  installationId: Id; tenantId: Id; subjectId: Id | null
+  kind: 'anonymous' | 'person' | 'guest' | 'service'
+  actingGroupId?: Id; delegation?: Ref; service?: Ref; purpose: string
+  assurance: Assurance; correlationId?: string
+  guestAuthority?: { reference: Ref; operations: readonly string[]; resource: Ref; validUntil: Instant }
+}
+type Resource = { tenantId: Id; ownerGroupId: Id; type: string; id: Id; purpose: string }
+type AccessDecision = { allowed: boolean; reason?: string; decisionRef?: Ref; validUntil?: Instant }
+interface SharedIAM<E> {
+  resolveCaller(event: E): Promise<Caller | null>
+  decide(caller: Caller, action: string, resource: Resource): Promise<AccessDecision>
+}
+```
+
+The suite composition returns these ports, member tasks, readiness and shutdown. The host selects member public contracts, scoped pools and mail, and supplies trusted server request/workload context. It does not compose per consumer or supply a local role engine. Caller purpose and scope are resolved and checked against trusted context, not asserted by the client. Null means positively unauthenticated/no eligible context; a verified scoped anonymous visitor may have a caller with null subject and no guest authority. Provider failure rejects resolution (safe unavailable) rather than turning a protected request into anonymous. Guest requires a current purpose-, resource-, operation- and time-bound grant resolved through Authentication/Identity/Authorisation; no synthetic account or inference from a reservation. Person/service/guest require an opaque subject; service also requires its validated workload ref. Recheck revocation, standing, exact action/scope/delegation, source expiry and strongest member assurance on every protected decision. Deny on mismatch or outage; no cached allow for guest, mutation or privileged access. Explicit positive decision is valid only for the exact invocation and no later than its earliest source expiry. Critical operations require AAL2, phishing resistance, authentication within 15 minutes, plus applicable procedure. Decisions never confer domain eligibility, and cannot serialise sensitive source evidence. A Booking adapter maps the shared port without calling Authentication or Authorisation separately. Authentication's planned guest-source registration is invoked only when its published compatible authority exists; until then guest mode refuses safely. No new HTTP API. Independent conformance covers anonymous versus failure, cross-tenant denial, revoked guest, service restriction, step-up and missing member. Real providers and deployment acceptance are required before use.
