@@ -318,3 +318,27 @@ Native help is owned by IAM Integration under ADR-0011, independently of runtime
 
 Own namespace iam-integration with en-GB base catalogue and supported locale variants. Keys overview.*, operations.*, operation.*, reconciliation.*, health.*, action.*, state.*, error.* cover every label, help link, validation/error, confirmation, accessible announcement, state and outcome; error keys correspond exactly to §3 code suffixes. Parameters are bounded safe counts, status codes, opaque authorised references, duration and qualified instant; no raw exception, untrusted markup or personal data. Resolve locale from authorised preference/host negotiation, fallback en-GB; date/time/number formatting through locale-aware presentation and qualified Clock semantics, UTC interchange unchanged. Support right-to-left direction, safe interpolation, pluralisation and compatible override validation. Contribute native messages through the standard public resource declaration, not consumer copying. No translation of credentials, identifiers, policy evidence or source codes.
 
+
+
+## Scoped technical consumer target — Scheduler (additive version 1)
+
+Keep the existing Booking shared IAM tenant/group facet unchanged. The suite's approved installation and application authority domains require a separate scoped projection for independently composed technical capabilities.
+
+```ts
+export type TechnicalScope = { installationId:string; kind:'installation' } |
+  { installationId:string; kind:'tenant'; tenantId:string; ownerGroupId?:string }
+export type TechnicalRef = { owner:string; type:string; id:string; scope:TechnicalScope; revision?:string }
+export type TechnicalCaller = { scope:TechnicalScope; subjectId:string; principal:TechnicalRef;
+  service?:TechnicalRef; purpose:string; assurance:Assurance; correlationId?:string }
+export type TechnicalContext = { scope:TechnicalScope; actor:TechnicalRef; purpose:string;
+  correlationId:string; deadline:string }
+export type TechnicalResource = { scope:TechnicalScope; owner:string; type:string; id?:string; source?:TechnicalRef }
+export interface ScopedTechnicalIAM<E> {
+  resolveCaller(event:E):Promise<TechnicalCaller|null>
+  resolveContext(context:TechnicalContext):Promise<TechnicalCaller|null>
+  decide(caller:TechnicalCaller, action:string, resource:TechnicalResource):
+    Promise<{allowed:boolean;reason:string;decisionRef?:TechnicalRef;validUntil?:string}>
+}
+```
+
+The suite composition exposes this facet alongside the legacy Booking shape, not a separate identity provider. resolveContext verifies a bound workload/request context and current Authentication/Identity facts; a deserialised actor reference is not credentials. Installation authority is Domain 2 only, independently established; Domain 1 infrastructure credentials and tenant authority may not be projected into it. Tenant/group ownership is verified separately, no synthetic group or tenant; missing source, mismatch, expired authority, unavailable member or insufficient assurance denies. Require current decision provenance and exact action, purpose, resource, expected revision and validity before effects. Return structured denial or safe unavailable, never false anonymous admission. Scheduler projects the verified principal and assurance including recency and phishing resistance without weakening its own stricter controls; procedure and Audit are separate independent evidence. Do not grant permissions from task declaration or custody receipt. This target facet is not evidence of the implemented suite or member compatibility. Conformance checks include installation vs tenant, revoked workload, expired assurance, direct request forgery and cross-tenant access.
