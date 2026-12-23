@@ -377,3 +377,37 @@ export interface ScopedTechnicalIAM<E> {
 ```
 
 The suite composition exposes this facet alongside the legacy Booking shape, not a separate identity provider. resolveContext verifies a bound workload/request context and current Authentication/Identity facts; a deserialised actor reference is not credentials. Installation authority is Domain 2 only, independently established; Domain 1 infrastructure credentials and tenant authority may not be projected into it. Tenant/group ownership is verified separately, no synthetic group or tenant; missing source, mismatch, expired authority, unavailable member or insufficient assurance denies. Require current decision provenance and exact action, purpose, resource, expected revision and validity before effects. Return structured denial or safe unavailable, never false anonymous admission. Scheduler projects the verified principal and assurance including recency and phishing resistance without weakening its own stricter controls; procedure and Audit are separate independent evidence. Do not grant permissions from task declaration or custody receipt. This target facet is not evidence of the implemented suite or member compatibility. Conformance checks include installation vs tenant, revoked workload, expired assurance, direct request forgery and cross-tenant access.
+
+## Privacy scoped caller and access decision binding (target, additive)
+
+Compatibility identifier **1** for this first Privacy-facing target binding (IAMIntegration caller-resolution and access-decision-port); this identifies the structural interface, not a release or a change to existing legacy consumers.
+
+Additive target projection of caller-resolution and access-decision-port, bound once to the composed suite's member services. Existing tenant-only SharedIAM callers remain supported unchanged. Installation actor and resource have genuine installation ownership; never invent tenant/group values. For verified guests use source-issued current scoped eligibility, expiry and resource/action constraints under ADR-0023; no account creation required. A representative is a verified person acting under current specific delegation, not a new identity class. Workload callers use verified service authority, never fabricated human assurance. Resolve only trusted event/workload context. Positively unauthenticated returns null; IAM dependency loss rejects as unavailable (never null). Resolve proof reference, actor, scope, purpose, authentication time and phishing-resistant evidence from source authority; no plaintext proof. The Privacy register, not IAM, supplies controller selection. The decision requires exact scope, action and resource, current standing, member revocation, delegation and guest eligibility; Privacy applies its own operation-specific maximum ten-minute assurance for privileged work (stricter where required). Return a qualified decision with actual source identity/revision, observation and expiry, or an explicit refusal/unknown/unavailable. No positive result from a legacy member predicate alone, no role inference and no consent/rights eligibility from IAM.
+
+The following structural types are owned by this provider's public contract and need no reverse dependency on Privacy. Bind the declared facet to Privacy's matching consumer port. No context field is a credential: re-establish and check registered caller/workload, precise purpose, scope, resource, revision and expiry at the provider boundary. Reference revision is source-owned and opaque; UTC time is canonical. A verified result establishes only the observed provider fact (including verified negative states); expired, incomplete or contradictory results cannot support positive downstream use. All proposed exports are target specifications and do not claim implementation, operational acceptance or release. Existing signatures and compatibility versions remain unchanged; no alternate production fallback.
+
+```ts
+export namespace PrivacyBinding {
+  export type Identifier = string
+  export type Instant = string
+  export type Scope = { installationId: Identifier; kind: 'installation' }
+    | { installationId: Identifier; kind: 'tenant'; tenantId: Identifier; ownerGroupId: Identifier }
+  export type SourceRef = { owner: string; type: string; id: Identifier; scope: Scope; revision?: string }
+  export type Authority = { scope: Scope; controller: SourceRef; actor: SourceRef;
+    purpose: string; assurance?: SourceRef; correlationId: Identifier; deadline: Instant;
+    kind: 'person'|'representative'|'guest'|'workload'|'public-intake'; proof?: SourceRef }
+  export type ExternalResult<T> = { status:'verified'; value:T; source:SourceRef;
+    observedAt:Instant; validUntil:Instant; revision:string } |
+    { status:'refused'|'unknown'|'unavailable'; code:string }
+  export type PrivacyCaller = Omit<Authority,'controller'|'kind'> & {
+    kind:'person'|'representative'|'guest'|'workload'; authenticatedAt?:Instant;
+    phishingResistant?:boolean; delegation?:SourceRef; allowedOperations?:readonly string[];
+    proofExpiresAt?:Instant; proofResource?:SourceRef }
+  export interface PrivacyCallerFacet<C> {
+    resolveCaller(c:C):Promise<PrivacyCaller|null>
+    decide(c:PrivacyCaller, permission:string, target:SourceRef):Promise<ExternalResult<{allowed:boolean; assurance?:SourceRef}>>
+  }
+}
+```
+
+The composed provider exposes the matching PrivacyBinding interface via its server-only `privacy` facet (or typed binding adapter for direct-source composition). Only authorised registered owner operations are admitted. Provider-specific data and receipts remain provider-owned; mapping must preserve all negative and uncertain outcomes. Independent substitutes assert exact reference/scope/identity, refusal, stale/unknown evidence and idempotency where applicable; production activation requires accepted compatible implementation and evidence.
