@@ -353,3 +353,27 @@ type StorageAuthorityVerifierV2 = Pick<import('@nuxt-layers/storage/contracts').
 ```
 
 The IAM integration facet supplies this verifier in trusted server composition. Verify supplied opaque decision/assertion references resolve to protected provenance and match actor, resource owner/type/id, action/permission, installation/tenant/group, purpose, evaluation/expiry, all source revisions and obligations. Check current Identity standing, Authentication session/workload validity and Authorisation revocation/decision qualification using public member contracts before disclosure, effect or resumed work; allow only when exact outcome allow, allowed true, current and all obligations proven. Refused/step-up is denied, unavailable/stale/missing/unknown is unavailable. Guest/public are only explicitly permitted source actions; no public mutation or group inference. Privileged Storage procedures require recent phishing-resistant assurance (≤5 minutes) and independently qualified receipt. Verify service identity distinct from human and limited to owner task/scope. No source self-asserted booleans, no body credentials, no replay of prior actor for background work. This validation is not a discretionary Storage callback or new approval decision: source/gateway obtains current decisions and supplies facts; stale/superseded intent is fenced and must be requalified by source. IAM does not validate commercial allowances, content verdicts, disposal facts or bytes; other owner projections remain independent. Existing legacy APIs unchanged; target must pass independent conformance before activation.
+
+
+## Scoped technical consumer target — Scheduler (additive version 1)
+
+Keep the existing Booking shared IAM tenant/group facet unchanged. The suite's approved installation and application authority domains require a separate scoped projection for independently composed technical capabilities.
+
+```ts
+export type TechnicalScope = { installationId:string; kind:'installation' } |
+  { installationId:string; kind:'tenant'; tenantId:string; ownerGroupId?:string }
+export type TechnicalRef = { owner:string; type:string; id:string; scope:TechnicalScope; revision?:string }
+export type TechnicalCaller = { scope:TechnicalScope; subjectId:string; principal:TechnicalRef;
+  service?:TechnicalRef; purpose:string; assurance:Assurance; correlationId?:string }
+export type TechnicalContext = { scope:TechnicalScope; actor:TechnicalRef; purpose:string;
+  correlationId:string; deadline:string }
+export type TechnicalResource = { scope:TechnicalScope; owner:string; type:string; id?:string; source?:TechnicalRef }
+export interface ScopedTechnicalIAM<E> {
+  resolveCaller(event:E):Promise<TechnicalCaller|null>
+  resolveContext(context:TechnicalContext):Promise<TechnicalCaller|null>
+  decide(caller:TechnicalCaller, action:string, resource:TechnicalResource):
+    Promise<{allowed:boolean;reason:string;decisionRef?:TechnicalRef;validUntil?:string}>
+}
+```
+
+The suite composition exposes this facet alongside the legacy Booking shape, not a separate identity provider. resolveContext verifies a bound workload/request context and current Authentication/Identity facts; a deserialised actor reference is not credentials. Installation authority is Domain 2 only, independently established; Domain 1 infrastructure credentials and tenant authority may not be projected into it. Tenant/group ownership is verified separately, no synthetic group or tenant; missing source, mismatch, expired authority, unavailable member or insufficient assurance denies. Require current decision provenance and exact action, purpose, resource, expected revision and validity before effects. Return structured denial or safe unavailable, never false anonymous admission. Scheduler projects the verified principal and assurance including recency and phishing resistance without weakening its own stricter controls; procedure and Audit are separate independent evidence. Do not grant permissions from task declaration or custody receipt. This target facet is not evidence of the implemented suite or member compatibility. Conformance checks include installation vs tenant, revoked workload, expired assurance, direct request forgery and cross-tenant access.
