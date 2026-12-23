@@ -318,3 +318,36 @@ Native help is owned by IAM Integration under ADR-0011, independently of runtime
 
 Own namespace iam-integration with en-GB base catalogue and supported locale variants. Keys overview.*, operations.*, operation.*, reconciliation.*, health.*, action.*, state.*, error.* cover every label, help link, validation/error, confirmation, accessible announcement, state and outcome; error keys correspond exactly to §3 code suffixes. Parameters are bounded safe counts, status codes, opaque authorised references, duration and qualified instant; no raw exception, untrusted markup or personal data. Resolve locale from authorised preference/host negotiation, fallback en-GB; date/time/number formatting through locale-aware presentation and qualified Clock semantics, UTC interchange unchanged. Support right-to-left direction, safe interpolation, pluralisation and compatible override validation. Contribute native messages through the standard public resource declaration, not consumer copying. No translation of credentials, identifiers, policy evidence or source codes.
 
+
+
+## Privacy scoped caller and access decision binding (target, additive)
+
+Additive target projection of caller-resolution and access-decision-port, bound once to the composed suite's member services. Existing tenant-only SharedIAM callers remain supported unchanged. Installation actor and resource have genuine installation ownership; never invent tenant/group values. For verified guests use source-issued current scoped eligibility, expiry and resource/action constraints under ADR-0023; no account creation required. A representative is a verified person acting under current specific delegation, not a new identity class. Workload callers use verified service authority, never fabricated human assurance. Resolve only trusted event/workload context. Positively unauthenticated returns null; IAM dependency loss rejects as unavailable (never null). Resolve proof reference, actor, scope, purpose, authentication time and phishing-resistant evidence from source authority; no plaintext proof. The Privacy register, not IAM, supplies controller selection. The decision requires exact scope, action and resource, current standing, member revocation, delegation and guest eligibility; Privacy applies its own operation-specific maximum ten-minute assurance for privileged work (stricter where required). Return a qualified decision with actual source identity/revision, observation and expiry, or an explicit refusal/unknown/unavailable. No positive result from a legacy member predicate alone, no role inference and no consent/rights eligibility from IAM.
+
+The following structural types are owned by this provider's public contract and need no reverse dependency on Privacy. Bind the declared facet to Privacy's matching consumer port. No context field is a credential: re-establish and check registered caller/workload, precise purpose, scope, resource, revision and expiry at the provider boundary. Reference revision is source-owned and opaque; UTC time is canonical. A verified result establishes only the observed provider fact (including verified negative states); expired, incomplete or contradictory results cannot support positive downstream use. All proposed exports are target specifications and do not claim implementation, operational acceptance or release. Existing signatures and compatibility versions remain unchanged; no alternate production fallback.
+
+```ts
+export namespace PrivacyBinding {
+  export type Identifier = string
+  export type Instant = string
+  export type Scope = { installationId: Identifier; kind: 'installation' }
+    | { installationId: Identifier; kind: 'tenant'; tenantId: Identifier; ownerGroupId: Identifier }
+  export type SourceRef = { owner: string; type: string; id: Identifier; scope: Scope; revision?: string }
+  export type Authority = { scope: Scope; controller: SourceRef; actor: SourceRef;
+    purpose: string; assurance?: SourceRef; correlationId: Identifier; deadline: Instant;
+    kind: 'person'|'representative'|'guest'|'workload'|'public-intake'; proof?: SourceRef }
+  export type ExternalResult<T> = { status:'verified'; value:T; source:SourceRef;
+    observedAt:Instant; validUntil:Instant; revision:string } |
+    { status:'refused'|'unknown'|'unavailable'; code:string }
+  export type PrivacyCaller = Omit<Authority,'controller'|'kind'> & {
+    kind:'person'|'representative'|'guest'|'workload'; authenticatedAt?:Instant;
+    phishingResistant?:boolean; delegation?:SourceRef; allowedOperations?:readonly string[];
+    proofExpiresAt?:Instant; proofResource?:SourceRef }
+  export interface PrivacyCallerFacet<C> {
+    resolveCaller(c:C):Promise<PrivacyCaller|null>
+    decide(c:PrivacyCaller, permission:string, target:SourceRef):Promise<ExternalResult<{allowed:boolean; assurance?:SourceRef}>>
+  }
+}
+```
+
+The composed provider exposes the matching PrivacyBinding interface via its server-only `privacy` facet (or typed binding adapter for direct-source composition). Only authorised registered owner operations are admitted. Provider-specific data and receipts remain provider-owned; mapping must preserve all negative and uncertain outcomes. Independent substitutes assert exact reference/scope/identity, refusal, stale/unknown evidence and idempotency where applicable; production activation requires accepted compatible implementation and evidence.
