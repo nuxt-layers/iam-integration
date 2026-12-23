@@ -318,3 +318,28 @@ Native help is owned by IAM Integration under ADR-0011, independently of runtime
 
 Own namespace iam-integration with en-GB base catalogue and supported locale variants. Keys overview.*, operations.*, operation.*, reconciliation.*, health.*, action.*, state.*, error.* cover every label, help link, validation/error, confirmation, accessible announcement, state and outcome; error keys correspond exactly to §3 code suffixes. Parameters are bounded safe counts, status codes, opaque authorised references, duration and qualified instant; no raw exception, untrusted markup or personal data. Resolve locale from authorised preference/host negotiation, fallback en-GB; date/time/number formatting through locale-aware presentation and qualified Clock semantics, UTC interchange unchanged. Support right-to-left direction, safe interpolation, pluralisation and compatible override validation. Contribute native messages through the standard public resource declaration, not consumer copying. No translation of credentials, identifiers, policy evidence or source codes.
 
+
+
+## Scope-capable caller and access-decision target (compatibility 1)
+
+This additive suite provider facet supplies the approved caller-resolution and access-decision-port to Policy and other protected capabilities, including genuine installation and personal-group contexts. It does not replace the legacy or Booking-specific signatures. The implementation is to be built; no operational compatibility is implied.
+
+~~~ts
+// The named structures are Authorisation's published public contract types,
+// not imported member implementation or redefined security semantics.
+import type { CallerAssertion, DecisionInput, Decision, ResourceDescriptor,
+  Scope, PermissionDefinition } from '@nuxt-layers/authorisation'
+export interface ScopedIAM<E> {
+  resolveScopedCaller(event:E):Promise<CallerAssertion|null>
+  decideScoped(event:E,input:DecisionInput):Promise<Decision>
+}
+export type ScopedIAMResource = ResourceDescriptor
+export type ScopedIAMScope = Scope
+export type ScopedIAMPermission = PermissionDefinition
+~~~
+
+The suite composition supplies this scoped facet through its existing caller/access contribution. The request/workload event authenticates the invoking owner, and CallerAssertion identifies the acting subject; checking one never substitutes for checking the other. Resolve through the existing Authentication/Identity public contracts, validate standing and current context, then invoke the bound AuthorisationService.authorise with the exact DecisionInput. Null only for confirmed absence; unavailable rejects the read rather than becoming unauthenticated. Re-resolve and validate the assertion, server-owned purpose/correlation, independently qualified observation and true resource owner/revision before authorisation. No client-selected scope or projected caller assertion is authority. No public or guest authorisation is enabled by this facet for Policy; reject public, guest, break-glass unless expressly supported by the consuming contract, and non-allowed standing. Do not turn step-up or unavailable into allowed. The full decision retains evaluatedAt, validUntil, obligations, policy and source revisions; known refusal stays denied and unknown stays unavailable. Only a current allow bound to the exact invocation can be projected positively.
+
+Installation scope uses Authorisation Scope {installationId,domain:2,kind:'installation'} for genuinely installation-owned resources, with separately issued Domain 2 authority. Tenant scope uses {installationId,domain:3,kind:'tenant',tenantId,groupId} using the actual tenant and owning group. Personal records belong to the permanent personal group, resolved through Identity; use its actual authorised partition and group, not the caller's currently selected tenant, creator identity or a made-up group. If unavailable or not representable under Authorisation's published scope, refuse rather than silently elevate to installation. Account, organisation, person, activity and resource identifiers are domain selectors, not IAM scope kinds. Resolve true resource ownership independently; verify sharing via explicit qualified grants and both authority contexts. Preserve the exact target group even for explicitly authorised cross-tenant access. No direct member calls by Policy, no new permission engine, no inferred tenant or parallel security registry. Register Policy permissions exactly as its contract declares, with declared risk/effect and public/guest eligibility false. Any required Authorisation obligations remain binding; if the source cannot satisfy them, refuse the operation.
+
+Independent substitute acceptance: installation authority cannot read tenant policy data; personal-group sovereignty, cross-group denial, qualified explicit sharing, revoked membership, terminated service credential, stale/step-up/unknown decision, wrong resource and expiry. Validate the positive scope and full decision in the real composed suite before operational activation. No backward-incompatible changes to earlier interfaces.
