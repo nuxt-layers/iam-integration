@@ -1,3 +1,5 @@
+> **Status and compatibility:** This is the existing legacy host contract, not the approved target suite contract. The one-call suite interface described below is not implemented. Its legacy package names and host wiring have not been reconciled with the current IAM conceptual design or member contracts. See [RECONCILIATION.md](RECONCILIATION.md) and [RESOURCES.md](RESOURCES.md). Do not treat this document as proof of target readiness or operational compatibility.
+
 # IAM Suite Host Contract
 
 What a host needs to compose the IAM suite (Identity, Authentication, Authorisation, Profile and these adapters), and nothing else ([ADR-0012](https://github.com/nuxt4-layers/platform-architecture/blob/60ee7d51f4f7c186b6e710b4409d8f2a7719aad0/docs/decisions/ADR-0012-trivial-composition.md#6-a-one-page-host-contract) §6). The members' own contracts and this repository's documents stay the source: where this page disagrees with them or the code, this page is the bug. ADR-0012's single call returning `resolveCaller`, `decide` and `tasks` is not built yet, so today the host wires the adapters below itself.
