@@ -4,6 +4,7 @@ All notable changes to `@nuxt4-layers/iam-integration`. The package follows [sem
 
 ## Unreleased
 
+- Add the invitation audience operation to the draft target baseline, from the conceptual design. Not implemented.
 - Document the legacy contract's status and record outstanding target-contract and provider reconciliation. This does not implement or accept the target suite.
 
 - Improvement register D4: a person's display time zone is Profile's `zoneinfo`; Configuration declares no personal time-zone preference, and deadlines never follow it (#27).

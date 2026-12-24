@@ -192,6 +192,7 @@ Names below identify intended typed contracts, not current exports. Use common p
 | getSuiteReadiness | GET /api/iam/status | iam-integration.status:view | Active scope → safe member/operation readiness |
 | getOverview | GET /api/iam/overview | Authenticated self or iam-integration.overview:view | Scope → authorised navigation contributions, personal/source summary, coverage |
 | startCoordinatedOperation | POST /api/iam/operations | iam-integration.operations:start or specifically eligible self; all underlying owner permissions | Named intent, expected revisions, purpose, request ID → durable acceptance or definitive refusal/unknown |
+| prepareInvitationAudience | POST /api/iam/invitation-audiences | identity.invitations:manage on the group | groupId, requestId and exactly one of inviteeIdentityId or destination → audienceRef, expiresAt |
 | listOperations | GET /api/iam/operations | iam-integration.operations:view or self | Scope, permitted kind/state/time filters, cursor, limit → scoped operation summaries and freshness |
 | getOperationStatus | GET /api/iam/operations/:id | iam-integration.operations:view or self | Exact operation and scope → qualified operation view |
 | getRevocationProgress | GET /api/iam/operations/:id/revocation | iam-integration.operations:view or self | Exact affected operation → per-owner restriction and confirmation status |
@@ -202,6 +203,16 @@ Names below identify intended typed contracts, not current exports. Use common p
 | getReportingSource | Not Applicable — protected server contribution | iam-integration.reports:view | Scope, period, kind/state/owner filters, bounded page → authorised counts and qualified measure provenance |
 | tasks / runTask | Not Applicable — registered trusted service | Scoped workload identity | Member-owned descriptor/registered reconciliation or observation task, occurrence ID and deadline → bounded stage or member result |
 | shutdown | Not Applicable — trusted lifecycle | Host deployment authority | Deadline → drained or qualified outstanding execution |
+
+**Invitation audience.** `prepareInvitationAudience` lets a presentation issue an invitation without keeping the destination.
+
+```ts
+type InvitationAudienceInput = { groupId: string, requestId: string /* 1–128 */ }
+  & ({ inviteeIdentityId: string } | { destination: string /* one email address, at most 254 characters */ })
+type InvitationAudience = { audienceRef: Ref /* Identity's Ref */, expiresAt: string /* UTC instant */ }
+```
+
+The caller is signed in, same-origin and holds current invitation authority on the group. The reference is opaque, bound to the group and inviter, and serves one invitation. Unused, it expires within 30 minutes. Once used, the destination is kept only until delivery hand-off, revocation or invitation expiry, then erased. The suite implements Identity's `invitationDelivery` for these references through Notifications. The same `requestId` and content returns the same reference; other content is `IAM_INTEGRATION_CONFLICT`. No response reveals whether a destination has an account. Refusals use the error definitions below.
 
 No suite HTTP endpoints for sign-in, credential proof, raw access decisions, activation secrets, arbitrary member dispatch or directory mutations. Those routes are owned by their member; operator activation is a restricted host/server operation. Public self-service registration is Authentication-owned and invokes trusted provisioning; it is not anonymous access to the suite operations API. For direct and HTTP calls apply identical guarded owner procedures, no bypass through API Gateway or direct invocation. Server resolves trusted caller and actual scope; reject client-supplied authority. HTTP JSON uses canonical model representations, POST requires idempotency identity and expected revision for existing operations; GET never mutates or leaks existence. 200 confirmed query/result, 202 accepted incomplete with scoped status reference, 400 invalid, 401 absent authentication, 403 denied or insufficient assurance (indistinguishable absent/unauthorised target), 409 conflict, 429 capacity, 503 unavailable; RFC 9457 normalised problems include explicit outcome certainty. Use opaque cursor bound to actor, scope, filters, order and expiry; stable order observation/creation instant then ID, descending by default, optional ascending. Filter before pagination and totals; no cross-tenant bulk mutation. Native member export/import stays with owner; suite has no standalone data import or external SCIM/OIDC endpoint. Member federation and SCIM, if enabled, remain their owners' contracts.
 
