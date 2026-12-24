@@ -448,3 +448,28 @@ export namespace ContentSecurityAuthorityV1 {
 ~~~
 
 Suite composition supplies this facet to Content Security, with trusted request/workload context, purpose and correlation bound on resolution (not browser input). Use Authentication AuthenticatedPrincipal (§4.15.1), verified actual Identity standing and resource scope, and Authorisation DecisionInput/Decision against exact resource/revision/purpose; decision reference identifies current qualified source revisions and verified obligation evidence, not a fabricated token. Level/null are preserved, service credential audience, exact source grant and delegated purpose independently established. Return null only for unauthenticated context; unavailable provider fails closed, no permission on ambiguity. High-risk Content Security human actions require current aal2, phishing-resistant true, both authenticatedAt and phishingResistantAt at most 10 minutes old (or stronger requirement), expiry and current decision strictly after effect, and approved source procedure separately. Service/guest never becomes a human session or gains that authority. No anonymous access. Policy and Workflow own requirement and outcome; the consuming owner independently validates exact operation/intent, source revision, mandatory routes, approvals, audit and validity. IAM does not expose a synthetic verifyProcedure or assume an approval from access. No operational claim for the legacy suite.
+
+
+## Pricing caller and access decision binding (additive target)
+
+Bind existing Authentication assertion, Identity service-standing verification and Authorisation v5 access-decision to Pricing's actual tenant/group resource. This is a projection of composed members, not a new independent identity service or a replacement for ScopedTechnicalIAM. Use the same null-capable current source assertion rules as Content Security, with Pricing's exact scope and permission definitions.
+
+```ts
+export namespace PricingIAMFacetV1 {
+ type Scope = {installationId:string;tenantId:string;ownerGroupId:string}
+type Ref = {owner:string;type:string;id:string;scope:Scope;revision?:string}
+type Context = {scope:Scope;actor:Ref;authority:Ref;purpose:string;correlationId:string;deadline:string}
+type Result<T> = {status:'verified';value:T;revision:string;observedAt:string;validUntil:string}|{status:'refused'|'unknown'|'unavailable';code:string}
+ export type Assertion = {kind:'person'|'service';scope:Scope;actor:Ref;sessionId:string;
+  authenticatedAt:string;expiresAt:string;assurance:{level:'aal1'|'aal2'|null;phishingResistant:boolean;
+   phishingResistantAt:string|null};service?:{owningGroupId:string;tenantId:string;credentialId:string;audience:string};
+  source:Ref;correlationId:string;purpose:string;deadline:string}
+ export interface Port<E> {
+  resolveCaller(event:E):Promise<Result<Assertion>>
+  decide(caller:Assertion,input:{permission:string;resource:Ref;scope:Scope;purpose:string}):
+   Promise<Result<{allowed:boolean;decision:Ref}>>
+ }
+}
+```
+
+Reject guest/public from protected Pricing calls; public price query has its own restricted path. Resolve the actual trusted request or workload credential, not a serialised Ref. Cross-check Authentication assertion and Identity service standing, map v2 Authentication service object and null assurance to v5 CallerAssertion with same credential/audience and actual selected tenant/group, bound revision/validity and correlation. AAL2 and recency/phishing-resistant floors are enforced for the human high/critical operations: no service receives AAL2, no fabricated session or delegated human proof. A service may perform only explicitly bound domain workload operations with independent scope grant; it cannot perform human approval/publication/correction or code issuance. An approval or Audit receipt does not provide permission. For authorised Configuration effective-setting reads use its additive qualified workload snapshot projection with matching actor, keys and owner; no service management. Refuse expired/revoked/unknown/insufficient or mis-scoped source and obligation. Existing member and suite surfaces remain unchanged; current manifest is not runtime evidence.
