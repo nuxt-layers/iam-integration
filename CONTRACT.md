@@ -411,3 +411,29 @@ export namespace PrivacyBinding {
 ```
 
 The composed provider exposes the matching PrivacyBinding interface via its server-only `privacy` facet (or typed binding adapter for direct-source composition). Only authorised registered owner operations are admitted. Provider-specific data and receipts remain provider-owned; mapping must preserve all negative and uncertain outcomes. Independent substitutes assert exact reference/scope/identity, refusal, stale/unknown evidence and idempotency where applicable; production activation requires accepted compatible implementation and evidence.
+
+## Content Security scoped authority facet (compatibility 1, additive target)
+
+This is an owner-side server-only projection of ScopedTechnicalIAM and member published contracts. Preserve all existing facets. It does not implement Policy or Workflow approval decisions.
+
+~~~ts
+export namespace ContentSecurityAuthorityV1 {
+ export type Id = string
+ export type Scope = {installationId:Id;kind:'installation'} |
+  {installationId:Id;kind:'tenant';tenantId:Id;organisationId?:Id;groupId?:Id;accountId?:Id}
+ export type Ref = {owner:Id;type:string;id:Id;scope:Scope;revision?:string}
+ export type Assurance = {level:'aal1'|'aal2'|null;phishingResistant:boolean;
+   authenticatedAt?:string;phishingResistantAt?:string;expiresAt:string;evidence:Ref}
+ export type Caller = {scope:Scope;principal:Ref;subjectId:Id|null;kind:'person'|'service'|'guest';
+   service?:Ref;assurance:Assurance}
+ export type Resource = {scope:Scope;owner:Id;type:string;id?:Id;revision?:Id;source?:Ref}
+ export type Decision = {allowed:true;reason:string;reference:Ref;validUntil:string} |
+   {allowed:false;reason:string;reference?:Ref;validUntil?:never}
+ export interface Port<E> {
+  resolveCaller(e:E):Promise<Caller|null>
+  decide(caller:Caller,action:string,resource:Resource):Promise<Decision>
+ }
+}
+~~~
+
+Suite composition supplies this facet to Content Security, with trusted request/workload context, purpose and correlation bound on resolution (not browser input). Use Authentication AuthenticatedPrincipal (§4.15.1), verified actual Identity standing and resource scope, and Authorisation DecisionInput/Decision against exact resource/revision/purpose; decision reference identifies current qualified source revisions and verified obligation evidence, not a fabricated token. Level/null are preserved, service credential audience, exact source grant and delegated purpose independently established. Return null only for unauthenticated context; unavailable provider fails closed, no permission on ambiguity. High-risk Content Security human actions require current aal2, phishing-resistant true, both authenticatedAt and phishingResistantAt at most 10 minutes old (or stronger requirement), expiry and current decision strictly after effect, and approved source procedure separately. Service/guest never becomes a human session or gains that authority. No anonymous access. Policy and Workflow own requirement and outcome; the consuming owner independently validates exact operation/intent, source revision, mandatory routes, approvals, audit and validity. IAM does not expose a synthetic verifyProcedure or assume an approval from access. No operational claim for the legacy suite.
